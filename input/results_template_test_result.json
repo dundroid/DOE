@@ -1,0 +1,6 @@
+[
+  {"Run": 1, "Purity": 88.2, "Recovery": 72.5},
+  {"Run": 2, "Purity": 91.4, "Recovery": 68.1},
+  {"Run": 3, "Purity": 93.1, "Recovery": 65.2},
+  {"Run": 4, "Purity": 89.6, "Recovery": 75.3}
+]

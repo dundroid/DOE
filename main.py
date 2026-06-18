@@ -14,7 +14,7 @@ Windows CMD에서 실행할 수 있도록 argparse 사용
 
 
 def main():
-    parser = argparse.ArgumentParser(description="DOE workbook generator and analyzer")
+    parser = argparse.ArgumentParser(description="DOE 생성, 분석 및 계획 도구")
     parser.add_argument(
         "--version",
         action="version",
@@ -46,47 +46,45 @@ def main():
         output_file = args.arg2 if args.arg2 else "output/doe_run_table.xlsx"
         generator = DOEGenerator(setup_file, output_file)
         generator.create_run_table()
-        print(f"DOE run table generated: {output_file}")
-        print("JSON results input template: input/results_template.json")
-        print("Excel viewing template: input/results_template.xlsx")
+        print(f"DOE 실행표 생성 완료: {output_file}")
+        print("JSON 결과 입력 템플릿: input/results_template.json")
+        print("Excel 조회용 템플릿: input/results_template.xlsx")
     elif args.mode == "analyze":
         # analyze 모드: python main.py analyze [run_table_file] [results_file]
         run_table_path = args.arg1 if args.arg1 else "output/doe_run_table.xlsx"
         results_path = args.arg2 if args.arg2 else "input/results_template.json"
         analyzer = DOEAnalyzer(run_table_path, results_path)
         output_path = analyzer.analyze_results()
-        print(f"DOE analysis completed. Output saved to: {output_path}")
+        print(f"분석 완료. 결과 저장 경로: {output_path}")
     elif args.mode == "enter-results":
-        # enter-results 모드: python main.py enter-results [run_table_file] [output_file]
-        # 결과를 사용자 편집용 JSON으로 저장
+        # 대화형 입력 없이 Run 기반 JSON 템플릿만 생성합니다.
         run_table_path = args.arg1 if args.arg1 else "output/doe_run_table.xlsx"
         output_file = args.arg2 if args.arg2 else "input/results.json"
-        
-        # 샘플 JSON 생성
+
         DOEResultEntry.create_sample_json(run_table_path, output_file)
-        print(f"Sample results template created: {output_file}")
-        print("Edit the JSON file with your experimental results and run:")
+        print(f"JSON 결과 템플릿 생성 완료: {output_file}")
+        print("JSON 파일에 실험 결과를 입력한 후 다음 명령을 실행하세요:")
         print(f"  python main.py analyze {run_table_path} {output_file}")
     elif args.mode == "suggest-factors":
         if not args.arg1:
             parser.error(
-                "suggest-factors mode requires a history JSON file path."
+                "suggest-factors 모드에는 history JSON 파일 경로가 필요합니다."
             )
         suggester = FactorSuggester(args.arg1)
         excel_path, json_path = suggester.save()
-        print("Factor suggestion completed.")
-        print(f"Excel report: {excel_path}")
-        print(f"JSON data output: {json_path}")
+        print("추천 인자 분석 완료.")
+        print(f"Excel 보고서: {excel_path}")
+        print(f"JSON 데이터: {json_path}")
     elif args.mode == "recommend-design":
         if not args.arg1:
             parser.error(
-                "recommend-design mode requires a project goal JSON file path."
+                "recommend-design 모드에는 project goal JSON 파일 경로가 필요합니다."
             )
         recommender = DesignRecommender(args.arg1)
         excel_path, json_path = recommender.save()
-        print("DOE design recommendation completed.")
-        print(f"Excel report: {excel_path}")
-        print(f"JSON data output: {json_path}")
+        print("추천 DOE 설계 분석 완료.")
+        print(f"Excel 보고서: {excel_path}")
+        print(f"JSON 데이터: {json_path}")
     elif args.mode == "wizard":
         wizard = DOEWizard()
         wizard.run()

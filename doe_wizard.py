@@ -11,28 +11,28 @@ class DOEWizard:
     RUN_TABLE_PATH = Path("output") / "doe_run_table.xlsx"
 
     def run(self):
-        print("DOE Interactive Wizard")
+        print("DOE 대화형 설정 도우미")
         print("----------------------")
 
-        project_name = self._prompt_text("Project name")
-        objective = self._prompt_text("Objective")
-        stage = self._prompt_text("Stage")
-        factor_count = self._prompt_positive_int("Number of factors")
+        project_name = self._prompt_text("프로젝트 이름")
+        objective = self._prompt_text("실험 목적")
+        stage = self._prompt_text("실험 단계")
+        factor_count = self._prompt_positive_int("인자(Factor) 개수")
 
         factors = []
         for index in range(1, factor_count + 1):
-            print(f"\nFactor {index} of {factor_count}")
-            factor_name = self._prompt_text("Factor name")
+            print(f"\n인자 {index}/{factor_count}")
+            factor_name = self._prompt_text("인자 이름")
 
             while True:
-                low = self._prompt_number("Low value")
-                center = self._prompt_number("Center value")
-                high = self._prompt_number("High value")
+                low = self._prompt_number("최소값")
+                center = self._prompt_number("중심값")
+                high = self._prompt_number("최대값")
                 if low <= center <= high:
                     break
                 print(
-                    "Values must satisfy: low <= center <= high. "
-                    "Please enter this factor again."
+                    "값은 최소값 <= 중심값 <= 최대값 순서여야 합니다. "
+                    "이 인자의 값을 다시 입력하세요."
                 )
 
             factors.append(
@@ -72,18 +72,18 @@ class DOEWizard:
         with self.SETUP_PATH.open("w", encoding="utf-8") as file:
             json.dump(setup, file, indent=2, ensure_ascii=False)
 
-        print(f"\nDOE setup JSON created: {self.SETUP_PATH}")
+        print(f"\nDOE 설정 JSON 생성 완료: {self.SETUP_PATH}")
 
-        if self._prompt_yes_no("Generate DOE now? (Y/N)"):
+        if self._prompt_yes_no("DOE를 생성할까요? (Y/N)"):
             generator = DOEGenerator(
                 str(self.SETUP_PATH),
                 str(self.RUN_TABLE_PATH),
             )
             output_path = generator.create_run_table()
-            print(f"DOE run table generated: {output_path}")
+            print(f"DOE 실행표 생성 완료: {output_path}")
         else:
             print(
-                "DOE generation skipped. Run later with:\n"
+                "DOE 생성을 건너뛰었습니다. 나중에 다음 명령을 실행하세요:\n"
                 "  python main.py generate input\\doe_setup.json "
                 "output\\doe_run_table.xlsx"
             )
@@ -96,7 +96,7 @@ class DOEWizard:
             value = input(f"{label}: ").strip()
             if value:
                 return value
-            print(f"{label} cannot be empty.")
+            print(f"{label} 항목은 비워둘 수 없습니다.")
 
     @staticmethod
     def _prompt_positive_int(label):
@@ -105,11 +105,11 @@ class DOEWizard:
             try:
                 number = int(value)
             except ValueError:
-                print("Please enter a whole number.")
+                print("정수를 입력하세요.")
                 continue
             if number > 0:
                 return number
-            print("Please enter a number greater than zero.")
+            print("0보다 큰 숫자를 입력하세요.")
 
     @staticmethod
     def _prompt_number(label):
@@ -118,14 +118,14 @@ class DOEWizard:
             try:
                 number = float(value)
             except ValueError:
-                print("Please enter a numeric value.")
+                print("숫자 값을 입력하세요.")
                 continue
             return int(number) if number.is_integer() else number
 
     @staticmethod
     def _prompt_responses():
         while True:
-            value = input("Responses (comma-separated): ").strip()
+            value = input("결과(Response, 쉼표로 구분): ").strip()
             responses = [
                 response.strip()
                 for response in value.split(",")
@@ -134,7 +134,7 @@ class DOEWizard:
             responses = list(dict.fromkeys(responses))
             if responses:
                 return responses
-            print("Enter at least one response name.")
+            print("결과(Response) 이름을 하나 이상 입력하세요.")
 
     @staticmethod
     def _prompt_yes_no(label):
@@ -144,4 +144,4 @@ class DOEWizard:
                 return True
             if value in {"n", "no"}:
                 return False
-            print("Please enter Y or N.")
+            print("Y 또는 N을 입력하세요.")

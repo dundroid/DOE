@@ -1,47 +1,26 @@
 {
   "design": {
     "design_type": "full_factorial",
-    "design_name": "Full Factorial 2-level DOE"
+    "design_name": "test",
+    "objective": "exit",
+    "stage": "1"
   },
   "factors": [
     {
-      "factor_name": "Temperature",
+      "factor_name": "1",
       "factor_type": "continuous",
-      "low": 20,
-      "center": 25,
-      "high": 30,
-      "unit": "C",
-      "note": "experiment temperature"
-    },
-    {
-      "factor_name": "pH",
-      "factor_type": "continuous",
-      "low": 6,
-      "center": 7,
-      "high": 8,
+      "low": 1,
+      "center": 1,
+      "high": 1,
       "unit": "",
-      "note": "buffer pH"
-    },
-    {
-      "factor_name": "Flow",
-      "factor_type": "continuous",
-      "low": 10,
-      "center": 15,
-      "high": 20,
-      "unit": "mL/min",
-      "note": "flow rate"
+      "note": ""
     }
   ],
   "responses": [
     {
-      "response_name": "Yield",
+      "response_name": "1",
       "goal": "maximize",
-      "unit": "%"
-    },
-    {
-      "response_name": "Purity",
-      "goal": "maximize",
-      "unit": "%"
+      "unit": ""
     }
   ]
 }

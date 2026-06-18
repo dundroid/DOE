@@ -1,0 +1,42 @@
+[
+  {
+    "Run": 1,
+    "Purity": 88.2,
+    "Recovery": 72.5
+  },
+  {
+    "Run": 2,
+    "Purity": 91.4,
+    "Recovery": 68.1
+  },
+  {
+    "Run": 3,
+    "Purity": 93.1,
+    "Recovery": 65.2
+  },
+  {
+    "Run": 4,
+    "Purity": 89.6,
+    "Recovery": 75.3
+  },
+  {
+    "Run": 5,
+    "Purity": 95.2,
+    "Recovery": 70.4
+  },
+  {
+    "Run": 6,
+    "Purity": 96.8,
+    "Recovery": 67.8
+  },
+  {
+    "Run": 7,
+    "Purity": 97.4,
+    "Recovery": 63.5
+  },
+  {
+    "Run": 8,
+    "Purity": 94.1,
+    "Recovery": 76.1
+  }
+]

@@ -1,42 +1,22 @@
 [
   {
     "Run": 1,
-    "Yield": null,
-    "Purity": null
+    "Purity": null,
+    "Recovery": null
   },
   {
     "Run": 2,
-    "Yield": null,
-    "Purity": null
+    "Purity": null,
+    "Recovery": null
   },
   {
     "Run": 3,
-    "Yield": null,
-    "Purity": null
+    "Purity": null,
+    "Recovery": null
   },
   {
     "Run": 4,
-    "Yield": null,
-    "Purity": null
-  },
-  {
-    "Run": 5,
-    "Yield": null,
-    "Purity": null
-  },
-  {
-    "Run": 6,
-    "Yield": null,
-    "Purity": null
-  },
-  {
-    "Run": 7,
-    "Yield": null,
-    "Purity": null
-  },
-  {
-    "Run": 8,
-    "Yield": null,
-    "Purity": null
+    "Purity": null,
+    "Recovery": null
   }
 ]

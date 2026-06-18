@@ -7,6 +7,8 @@ import pandas as pd
 from openpyxl.styles import Alignment, Font
 from openpyxl.utils import get_column_letter
 
+from json_input import load_json_input
+
 
 class DOEHistoryDatabase:
     """JSON 기반 DOE 프로젝트 이력 저장소와 CMD 메뉴를 제공합니다."""
@@ -20,20 +22,20 @@ class DOEHistoryDatabase:
 
     def run_interactive(self):
         while True:
-            print("\nDOE Historical Database")
-            print("-----------------------")
-            print("1. Save current project")
-            print("2. List projects")
-            print("3. Search projects")
-            print("4. Compare projects")
-            print("0. Exit")
+            print("\nDOE 프로젝트 이력 데이터베이스")
+            print("-----------------------------")
+            print("1. 현재 프로젝트 저장")
+            print("2. 프로젝트 목록")
+            print("3. 프로젝트 검색")
+            print("4. 프로젝트 비교")
+            print("0. 종료")
 
-            choice = input("Select an option: ").strip()
+            choice = input("메뉴 선택: ").strip()
             if choice == "0":
-                print("History database closed.")
+                print("이력 데이터베이스를 종료합니다.")
                 return
             if choice not in {"1", "2", "3", "4"}:
-                print("Please select 0, 1, 2, 3, or 4.")
+                print("0, 1, 2, 3 또는 4를 선택하세요.")
                 continue
 
             try:
@@ -44,7 +46,7 @@ class DOEHistoryDatabase:
                     self._print_projects(projects)
                     self._write_report(projects=projects)
                 elif choice == "3":
-                    query = input("Search text: ").strip()
+                    query = input("검색어: ").strip()
                     projects = self.search_projects(query)
                     self._print_projects(projects)
                     self._write_report(
@@ -57,7 +59,7 @@ class DOEHistoryDatabase:
                     if not projects:
                         continue
                     value = input(
-                        "Project IDs to compare (comma-separated): "
+                        "비교할 프로젝트 ID(쉼표로 구분): "
                     ).strip()
                     project_ids = [
                         project_id.strip()
@@ -67,26 +69,26 @@ class DOEHistoryDatabase:
                     comparison = self.compare_projects(project_ids)
                     self._write_report(comparison=comparison)
                     print(
-                        f"History comparison saved: {self.REPORT_PATH}"
+                        f"프로젝트 비교 보고서 저장 완료: {self.REPORT_PATH}"
                     )
             except (FileNotFoundError, ValueError, OSError) as exc:
-                print(f"History operation failed: {exc}")
+                print(f"이력 작업 실패: {exc}")
 
     def _interactive_save(self):
         project_name = self._prompt(
-            "Project name",
+            "프로젝트 이름",
             required=True,
         )
         setup_path = self._prompt(
-            "Setup JSON path",
+            "설정 JSON 경로",
             default="input\\doe_setup.json",
         )
         results_path = self._prompt(
-            "Results JSON path",
+            "결과 JSON 경로",
             default="input\\results_template.json",
         )
         analysis_path = self._prompt(
-            "Analysis Excel path",
+            "분석 Excel 경로",
             default="results\\doe_analysis_results.xlsx",
         )
 
@@ -96,9 +98,9 @@ class DOEHistoryDatabase:
             results_path,
             analysis_path,
         )
-        print(f"Project saved to history: {project_id}")
+        print(f"프로젝트 이력 저장 완료: {project_id}")
         self._write_report(projects=self.list_projects())
-        print(f"History report saved: {self.REPORT_PATH}")
+        print(f"이력 보고서 저장 완료: {self.REPORT_PATH}")
 
     def save_project(
         self,
@@ -173,7 +175,7 @@ class DOEHistoryDatabase:
 
     def compare_projects(self, project_ids):
         if len(project_ids) < 2:
-            raise ValueError("Select at least two project IDs to compare.")
+            raise ValueError("비교할 프로젝트 ID를 두 개 이상 선택하세요.")
 
         comparison = {
             "projects": [],
@@ -184,7 +186,7 @@ class DOEHistoryDatabase:
             project_dir = self.HISTORY_DIR / project_id
             if not project_dir.is_dir():
                 raise FileNotFoundError(
-                    f"History project not found: {project_id}"
+                    f"이력 프로젝트를 찾을 수 없습니다: {project_id}"
                 )
 
             metadata = self._read_json(
@@ -270,7 +272,7 @@ class DOEHistoryDatabase:
             for worksheet in writer.sheets.values():
                 self._format_sheet(worksheet)
 
-        print(f"History report saved: {self.REPORT_PATH}")
+        print(f"이력 보고서 저장 완료: {self.REPORT_PATH}")
 
     @staticmethod
     def _metadata_frame(projects):
@@ -336,7 +338,7 @@ class DOEHistoryDatabase:
     @staticmethod
     def _read_analysis_summary(path):
         if not path.is_file():
-            raise FileNotFoundError(f"Analysis Excel file not found: {path}")
+            raise FileNotFoundError(f"분석 Excel 파일을 찾을 수 없습니다: {path}")
 
         summary = {}
         sheet_names = [
@@ -364,24 +366,20 @@ class DOEHistoryDatabase:
                     )
         except Exception as exc:
             raise ValueError(
-                f"Failed to read analysis summary from '{path}': {exc}"
+                f"분석 요약을 읽지 못했습니다 '{path}': {exc}"
             ) from exc
 
         if not summary:
             raise ValueError(
-                f"No supported analysis summary sheets found in: {path}"
+                f"지원되는 분석 요약 시트를 찾을 수 없습니다: {path}"
             )
         return summary
 
     @staticmethod
     def _read_json(path, label):
         if not path.is_file():
-            raise FileNotFoundError(f"{label} JSON file not found: {path}")
-        try:
-            with path.open("r", encoding="utf-8-sig") as file:
-                return json.load(file)
-        except json.JSONDecodeError as exc:
-            raise ValueError(f"Invalid JSON in '{path}': {exc}") from exc
+            raise FileNotFoundError(f"{label} JSON 파일을 찾을 수 없습니다: {path}")
+        return load_json_input(path, f"{label} JSON")
 
     @staticmethod
     def _write_json(path, data):
@@ -415,20 +413,20 @@ class DOEHistoryDatabase:
                 return default
             if not required:
                 return ""
-            print(f"{label} cannot be empty.")
+            print(f"{label} 항목은 비워둘 수 없습니다.")
 
     @staticmethod
     def _print_projects(projects):
         if not projects:
-            print("No history projects found.")
+            print("저장된 프로젝트가 없습니다.")
             return
-        print("\nSaved projects:")
+        print("\n저장된 프로젝트:")
         for project in projects:
             print(
                 f"- {project.get('project_id')}: "
                 f"{project.get('project_name')} "
                 f"({project.get('design_type')}, "
-                f"{project.get('run_count')} runs)"
+                f"실험 수 {project.get('run_count')})"
             )
 
     @staticmethod

@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 from openpyxl.styles import Alignment
+from json_input import load_json_input
 
 
 class FactorSuggester:
@@ -28,24 +29,18 @@ class FactorSuggester:
     def _read_history(self):
         if not self.history_path.is_file():
             raise FileNotFoundError(
-                f"History JSON file not found: {self.history_path}"
+                f"실험 이력 JSON 파일을 찾을 수 없습니다: {self.history_path}"
             )
 
-        try:
-            with self.history_path.open("r", encoding="utf-8-sig") as file:
-                history = json.load(file)
-        except json.JSONDecodeError as exc:
-            raise ValueError(
-                f"Invalid JSON in history file '{self.history_path}': {exc}"
-            ) from exc
+        history = load_json_input(self.history_path, "실험 이력 JSON")
 
         if not isinstance(history, dict):
-            raise ValueError("History JSON must contain one top-level object.")
+            raise ValueError("실험 이력 JSON의 최상위 구조는 객체여야 합니다.")
 
         observations = history.get("observations")
         if not isinstance(observations, list) or not observations:
             raise ValueError(
-                "History JSON must contain a non-empty 'observations' list."
+                "실험 이력 JSON에는 비어 있지 않은 'observations' 목록이 필요합니다."
             )
 
         return history
@@ -102,19 +97,19 @@ class FactorSuggester:
             low, high, range_note = self._suggest_range(values)
 
             reason_parts = [
-                f"Appeared in {frequency} of {total_observations} observations",
+                f"전체 {total_observations}개 관찰 중 {frequency}회 등장",
                 (
-                    f"varied across {len(unique_values)} observed values"
+                    f"관찰값 {len(unique_values)}개로 변화함"
                     if varied
-                    else "remained constant in the observed history"
+                    else "이력에서 동일한 값으로 유지됨"
                 ),
             ]
             if comment_mentions:
                 reason_parts.append(
-                    f"mentioned in comments {comment_mentions} time(s)"
+                    f"의견에서 {comment_mentions}회 언급됨"
                 )
             if objective_mentioned:
-                reason_parts.append("related to the stated objective")
+                reason_parts.append("실험 목적과 관련됨")
 
             suggestions.append(
                 {
@@ -141,20 +136,19 @@ class FactorSuggester:
             score += 2.0 if objective_mentioned else 0.0
 
             reason_parts = [
-                f"Recorded as a result in {frequency} of "
-                f"{total_observations} observations"
+                f"전체 {total_observations}개 관찰 중 {frequency}회 결과로 기록됨"
             ]
             if objective_mentioned:
-                reason_parts.append("directly related to the stated objective")
+                reason_parts.append("실험 목적과 직접 관련됨")
             if comment_mentions:
                 reason_parts.append(
-                    f"mentioned in comments {comment_mentions} time(s)"
+                    f"의견에서 {comment_mentions}회 언급됨"
                 )
 
-            notes = "Possible DOE response."
+            notes = "DOE 결과(Response) 후보입니다."
             if numeric_values:
                 notes += (
-                    f" Observed range: {min(numeric_values)} to "
+                    f" 관찰 범위: {min(numeric_values)} ~ "
                     f"{max(numeric_values)}."
                 )
 
@@ -173,7 +167,7 @@ class FactorSuggester:
 
         if not suggestions:
             raise ValueError(
-                "No condition or result keys were found in the observations."
+                "관찰 기록에서 condition 또는 result 키를 찾을 수 없습니다."
             )
 
         role_order = {"factor": 0, "response": 1, "hold_constant": 2}
@@ -215,28 +209,28 @@ class FactorSuggester:
         )
         factor_candidates = suggestions[
             suggestions["suggested_role"].isin(["factor", "hold_constant"])
-        ].copy()
+        ].copy().rename(columns=self._excel_column_names())
         suggested_responses = suggestions[
             suggestions["suggested_role"] == "response"
-        ].copy()
+        ].copy().rename(columns=self._excel_column_names())
         notes = pd.DataFrame(
             [
-                {"item": "Project", "note": output["project"]},
-                {"item": "Objective", "note": output["objective"]},
-                {"item": "Source history", "note": output["source_history"]},
+                {"item": "프로젝트", "note": output["project"]},
+                {"item": "실험 목적", "note": output["objective"]},
+                {"item": "이력 원본", "note": output["source_history"]},
                 {
-                    "item": "Input policy",
+                    "item": "입력 파일 원칙",
                     "note": (
-                        "Edit JSON input files only. This Excel workbook is "
-                        "a generated review/report output."
+                        "사용자가 편집하는 입력 파일은 JSON을 사용하세요. "
+                        "이 Excel 파일은 자동 생성된 검토·보고용 출력입니다."
                     ),
                 },
                 {
-                    "item": "Recommendation limitation",
+                    "item": "추천 한계",
                     "note": (
-                        "Priorities are heuristic suggestions based on value "
-                        "variation, frequency, comments, and objective text. "
-                        "Confirm feasibility, safety, and ranges before DOE execution."
+                        "우선순위는 값 변화, 빈도, 의견 및 실험 목적을 기반으로 한 "
+                        "휴리스틱 추천입니다. DOE 실행 전에 실행 가능성, 안전성 및 "
+                        "범위를 확인하세요."
                     ),
                 },
             ]
@@ -266,9 +260,22 @@ class FactorSuggester:
                     vertical="top",
                 )
 
-        print(f"[FactorSuggester] JSON output saved: {json_path}")
-        print(f"[FactorSuggester] Excel output saved: {excel_path}")
+        print(f"[FactorSuggester] JSON 결과 저장 완료: {json_path}")
+        print(f"[FactorSuggester] 추천 인자 Excel 보고서 저장 완료: {excel_path}")
         return str(excel_path), str(json_path)
+
+    @staticmethod
+    def _excel_column_names():
+        return {
+            "rank": "순위",
+            "candidate_name": "후보 이름",
+            "suggested_role": "추천 역할",
+            "priority": "우선순위",
+            "reason": "추천 근거",
+            "suggested_low": "추천 최소값",
+            "suggested_high": "추천 최대값",
+            "notes": "비고",
+        }
 
     @staticmethod
     def _canonical_value(value):
@@ -301,7 +308,7 @@ class FactorSuggester:
         if numeric_values:
             low = min(numeric_values)
             high = max(numeric_values)
-            return low, high, "Suggested range uses observed numeric limits."
+            return low, high, "관찰된 숫자값의 최소·최대 범위를 제안합니다."
 
         observed = [
             value
@@ -311,7 +318,7 @@ class FactorSuggester:
         unique_display = list(
             dict.fromkeys(self._canonical_value(value) for value in observed)
         )
-        note = "Observed categorical values: " + ", ".join(unique_display)
+        note = "관찰된 범주형 값: " + ", ".join(unique_display)
         return None, None, note
 
     @staticmethod

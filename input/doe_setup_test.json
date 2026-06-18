@@ -1,0 +1,39 @@
+{
+  "design": {
+    "project_name": "HIC_Phenyl_Screening",
+    "design_type": "full_factorial",
+    "objective": "maximize purity"
+  },
+  "factors": [
+    {
+      "factor_name": "AS",
+      "factor_type": "continuous",
+      "low": 1.5,
+      "center": 2.25,
+      "high": 3.0,
+      "unit": "M",
+      "note": "ammonium sulfate concentration"
+    },
+    {
+      "factor_name": "pH",
+      "factor_type": "continuous",
+      "low": 6.0,
+      "center": 7.0,
+      "high": 8.0,
+      "unit": "",
+      "note": "buffer pH"
+    }
+  ],
+  "responses": [
+    {
+      "response_name": "Purity",
+      "goal": "maximize",
+      "unit": "%"
+    },
+    {
+      "response_name": "Recovery",
+      "goal": "maximize",
+      "unit": "%"
+    }
+  ]
+}
