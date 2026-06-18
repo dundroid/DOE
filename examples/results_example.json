@@ -1,0 +1,10 @@
+[
+  {"Run": 1, "Yield": 50, "Purity": 90},
+  {"Run": 2, "Yield": 58, "Purity": 91},
+  {"Run": 3, "Yield": 55, "Purity": 92},
+  {"Run": 4, "Yield": 67, "Purity": 94},
+  {"Run": 5, "Yield": 63, "Purity": 91},
+  {"Run": 6, "Yield": 74, "Purity": 95},
+  {"Run": 7, "Yield": 70, "Purity": 94},
+  {"Run": 8, "Yield": 84, "Purity": 97}
+]

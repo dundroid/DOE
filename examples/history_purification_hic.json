@@ -1,0 +1,66 @@
+{
+  "project": "HIC purification process exploration",
+  "objective": "Improve recovery and purity while controlling aggregate level",
+  "observations": [
+    {
+      "step": "HIC load study 1",
+      "condition": {
+        "ammonium_sulfate_mM": 800,
+        "load_pH": 6.5,
+        "flow_rate_mL_min": 2.0,
+        "resin": "Phenyl"
+      },
+      "result": {
+        "recovery_percent": 72,
+        "purity_percent": 91,
+        "aggregate_percent": 4.8
+      },
+      "comment": "Higher salt improved binding, but recovery was lower."
+    },
+    {
+      "step": "HIC load study 2",
+      "condition": {
+        "ammonium_sulfate_mM": 600,
+        "load_pH": 6.5,
+        "flow_rate_mL_min": 2.0,
+        "resin": "Phenyl"
+      },
+      "result": {
+        "recovery_percent": 81,
+        "purity_percent": 89,
+        "aggregate_percent": 5.2
+      },
+      "comment": "Lower ammonium sulfate increased recovery but reduced purity."
+    },
+    {
+      "step": "HIC pH study",
+      "condition": {
+        "ammonium_sulfate_mM": 700,
+        "load_pH": 7.0,
+        "flow_rate_mL_min": 2.0,
+        "resin": "Phenyl"
+      },
+      "result": {
+        "recovery_percent": 78,
+        "purity_percent": 94,
+        "aggregate_percent": 3.9
+      },
+      "comment": "Load pH appeared important for purity and aggregate removal."
+    },
+    {
+      "step": "HIC flow study",
+      "condition": {
+        "ammonium_sulfate_mM": 700,
+        "load_pH": 6.5,
+        "flow_rate_mL_min": 3.0,
+        "resin": "Phenyl"
+      },
+      "result": {
+        "recovery_percent": 76,
+        "purity_percent": 92,
+        "aggregate_percent": 4.3
+      },
+      "comment": "Flow rate may affect recovery; resin was held constant."
+    }
+  ]
+}

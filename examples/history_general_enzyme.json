@@ -1,0 +1,62 @@
+{
+  "project": "General enzyme activity optimization",
+  "objective": "Increase enzyme activity while maintaining stability",
+  "observations": [
+    {
+      "step": "baseline",
+      "condition": {
+        "temperature_C": 25,
+        "pH": 7.0,
+        "substrate_mM": 5,
+        "mixing_rpm": 200
+      },
+      "result": {
+        "activity_U_mL": 48,
+        "stability_percent": 94
+      },
+      "comment": "Baseline activity was acceptable and stability was high."
+    },
+    {
+      "step": "temperature trial",
+      "condition": {
+        "temperature_C": 35,
+        "pH": 7.0,
+        "substrate_mM": 5,
+        "mixing_rpm": 200
+      },
+      "result": {
+        "activity_U_mL": 61,
+        "stability_percent": 87
+      },
+      "comment": "Higher temperature increased activity but reduced stability."
+    },
+    {
+      "step": "pH trial",
+      "condition": {
+        "temperature_C": 30,
+        "pH": 6.5,
+        "substrate_mM": 5,
+        "mixing_rpm": 200
+      },
+      "result": {
+        "activity_U_mL": 55,
+        "stability_percent": 92
+      },
+      "comment": "pH may influence both enzyme activity and stability."
+    },
+    {
+      "step": "substrate trial",
+      "condition": {
+        "temperature_C": 30,
+        "pH": 7.0,
+        "substrate_mM": 10,
+        "mixing_rpm": 200
+      },
+      "result": {
+        "activity_U_mL": 67,
+        "stability_percent": 91
+      },
+      "comment": "Increasing substrate concentration improved activity."
+    }
+  ]
+}

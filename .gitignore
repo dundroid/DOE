@@ -1,0 +1,31 @@
+.venv/
+__pycache__/
+*.pyc
+~$*.xlsx
+
+# Generated reports and plots
+output/*
+!output/.gitkeep
+results/*
+!results/.gitkeep
+plots/*
+!plots/.gitkeep
+processed_data/
+raw_data/
+
+# Local project history
+history/*
+!history/.gitkeep
+
+# Generated viewing/input templates
+input/*.xlsx
+input/*.csv
+
+# Excel files are generated outputs in this project
+*.xlsx
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

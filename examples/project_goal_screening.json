@@ -1,0 +1,11 @@
+{
+  "objective": "maximize purity",
+  "stage": "screening",
+  "max_runs": 12,
+  "factors": [
+    "pH",
+    "salt_concentration",
+    "load_amount",
+    "flow_rate"
+  ]
+}
